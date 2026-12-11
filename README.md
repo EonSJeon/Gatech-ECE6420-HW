@@ -35,7 +35,8 @@ From the repository root, with the requirements installed:
 ```sh
 python -m unittest discover -s HW05/tests -v
 python -m unittest discover -s HW09/tests -v
-python HW09/tools/build_cadence_tex.py --check-only
 ```
 
-These checks validate the workflows, result handling and existing Cadence export provenance without starting a simulator. Assignment-specific measurement caveats are documented in each project's README.
+These tests validate the workflows and result handling without starting a simulator. They also run from a clean checkout. Assignment-specific measurement caveats are documented in each project's README.
+
+The full `python HW09/tools/build_cadence_tex.py --check-only` provenance audit additionally needs the original raw simulator run files under `HW09/simulation/`. Those files remain in the local homework workspace and are excluded from Git. The repository includes the exported plots, compressed numerical traces, source checksums and completed audit records for offline review.
