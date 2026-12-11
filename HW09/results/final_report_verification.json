@@ -1,0 +1,41 @@
+{
+  "local_pages": 6,
+  "landscape_pages": [
+    3,
+    4
+  ],
+  "plot_pages": [
+    5,
+    6
+  ],
+  "valid_internal_links": 11,
+  "unique_labels": 29,
+  "source_prose_words_before": 836,
+  "source_prose_words_after": 836,
+  "physical_checks": {
+    "active": {
+      "rf_node_mv_peak": 1.11795374035983,
+      "if_mv_peak": 3.0178407682712116,
+      "if_power_nw": 4.553681451319888
+    },
+    "passive": {
+      "rf_node_mv_peak": 1.0150433454222583,
+      "if_mv_peak": 0.5652856366647081,
+      "if_power_nw": 0.15977392550971217
+    }
+  },
+  "dc_hand_check_v": 0.8287311996463345,
+  "software_fields_in_body": false,
+  "images_unchanged": true,
+  "measurements_unchanged": true,
+  "text_image_overlaps": 0,
+  "report_sha256": "8a3514fb9ddefa2af741ca124691472470af8fddb3e9a56412d720f9e5ee9a8e",
+  "prose_and_table_data_unchanged": true,
+  "body_pages": [
+    1,
+    2
+  ],
+  "schematics_before_plots": true,
+  "schematics_after_complete_body": true,
+  "last_body_page_columns_balanced": true
+}

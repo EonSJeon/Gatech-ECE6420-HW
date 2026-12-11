@@ -1,0 +1,24 @@
+{
+  "published_at": "2026-12-11T14:02:44.724309-05:00",
+  "report_source": "overleaf/report.tex",
+  "report_source_sha256": "8a3514fb9ddefa2af741ca124691472470af8fddb3e9a56412d720f9e5ee9a8e",
+  "pdf": "output/pdf/HW09_mixer_design_report.pdf",
+  "pdf_sha256": "dd47c21bc1d6efe5a7c7a37eab9ab4583a9a189ecea7ca2423a0b9ccbe712987",
+  "pages": 6,
+  "body_pages": [
+    1,
+    2
+  ],
+  "schematic_pages": [
+    3,
+    4
+  ],
+  "plot_pages": [
+    5,
+    6
+  ],
+  "assignment": "HW9_Mixer_design.pdf",
+  "assignment_sha256": "4b4ef9582acbdabc1c385d1912e1ea180ef239a8fda11ac85b1510cb2db8302b",
+  "verification": "results/final_report_verification.json",
+  "method": "Copied the existing verified compiled report without changing its PDF bytes; current source, class and all 16 figure hashes match the prior build evidence. No simulation or report rewrite was performed."
+}

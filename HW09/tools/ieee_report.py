@@ -1,6 +1,7 @@
 """Compose the concise conference report from the verified mixer measurements."""
 from __future__ import annotations
 import math
+import re
 
 MAIN = r"""\documentclass[conference]{IEEEtran}
 \input{macros}
@@ -19,12 +20,13 @@ MAIN = r"""\documentclass[conference]{IEEEtran}
 \end{document}
 """
 
-MACROS = r"""\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array}
+MACROS = r"""\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array,float}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
 \newcommand{\reportfigure}[3]{%
   \begin{figure}[!tb]\centering
-  \includegraphics[width=.94\columnwidth]{#1}
+  \includegraphics[width=.90\columnwidth]{#1}
   \caption{#2}\label{#3}
   \end{figure}}
 \newcommand{\schematicfigure}[3]{%
@@ -47,7 +49,7 @@ def sci(value, digits=2):
 
 
 def table(caption, label, rows):
-    placement = '!b' if label == 'tab:design' else '!t'
+    placement = 'H' if label == 'tab:design' else '!t'
     body = [r'\begin{table}[' + placement + ']', r'\caption{' + caption + '}',
             r'\label{' + label + '}', r'\centering\footnotesize',
             r'\setlength{\tabcolsep}{4pt}',
@@ -68,29 +70,28 @@ def sections(result):
     a = result['circuits']['active']; p = result['circuits']['passive']
     am = a['metrics']; pm = p['metrics']
     design = r"""\section{Circuits and Simulation Conditions}
-The active mixer follows the single-balanced topology in Fig.~6.42, and the
-passive mixer follows the NMOS implementation in Fig.~6.15(b), reproduced in
-Fig.~\ref{fig:topologies}. Both cores retain these circuit structures.
-They downconvert a 5.8~GHz RF input with a 5.6~GHz local oscillator (LO) to a
-200~MHz intermediate frequency (IF). The supply is 1~V. Figures use day mode
-because the night-mode exports were difficult to read.
+The active mixer follows the single-balanced topology in Fig.~6.42, and the passive mixer follows the NMOS implementation in Fig.~6.15(b), both reproduced in Fig.~\ref{fig:topologies}.
+Both cores retain these circuit structures.
 
-\begin{figure*}[!t]\centering
-\begin{minipage}[c]{.52\textwidth}\centering
-\includegraphics[width=\linewidth]{Fig6.15.png}
-\end{minipage}\hspace{.04\textwidth}
-\begin{minipage}[c]{.30\textwidth}\centering
-\includegraphics[width=\linewidth]{Fig6.42.png}
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{.53\columnwidth}
+\centering
+\includegraphics[trim=380bp 45bp 0bp 0bp,clip,width=\linewidth]{Fig6.15.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.43\columnwidth}
+\centering
+\includegraphics[trim=0bp 43bp 0bp 0bp,clip,width=\linewidth]{Fig6.42.png}
 \end{minipage}
-\caption{Implemented core topologies: passive mixer (left, Fig.~6.15) and active
-mixer (right, Fig.~6.42).}
-\label{fig:topologies}\end{figure*}
+\caption{Implemented core topologies: passive mixer (left, Fig.~6.15(b)) and active mixer (right, Fig.~6.42).}
+\label{fig:topologies}
+\end{figure}
 
-The transistors use library \texttt{NCSU\_Devices\_FreePDK45} and cell \texttt{NMOS\_VTH}.
-The installed process uses a minimum channel length of 50~nm; all bodies are
-connected to ground. Each RF source has a 50~$\Omega$ resistance. Complementary
-LO sinusoids have 0.4~V peak-to-peak per leg and 0.8~V differential
-peak-to-peak, satisfying the specified limit under either interpretation.
+They downconvert a 5.8~GHz RF input with a 5.6~GHz local oscillator (LO) to a 200~MHz intermediate frequency (IF).
+The supply is 1~V.\footnote{Figures use day mode because the night-mode exports were difficult to read.}
+All bodies are connected to ground.
+Each RF source has a 50~$\Omega$ resistance.
+Complementary LO sinusoids have 0.4~V peak-to-peak per leg and 0.8~V differential peak-to-peak.
 Table~\ref{tab:design} gives the selected device sizes and biases.
 
 % Response to the load-capacitance questions in the annotated source:
@@ -107,8 +108,10 @@ Table~\ref{tab:design} gives the selected device sizes and biases.
 A 10~fF capacitor from each output to ground is an explicit testbench load,
 additional to the core drawings. This load is a design assumption rather than
 an assignment requirement, and is applied identically to both mixers.
-The shown $C_{GS}$ and $C_{GD}$ are included in the transistor model; they are
-not added as separate capacitors.
+In Table~\ref{tab:design}, switch width is the MOSFET channel width $W$ of each LO-driven switch: M2--M3 in the active mixer and M1--M2 in the passive mixer.
+The passive mixer still uses MOSFETs to commutate the RF signal; passive means that it has no separately biased RF transconductance stage.
+Each passive switch therefore has a specified width of $20~\mu$m, even though the transconductor-width entry is absent.
+For a given gate drive, width affects on-resistance and parasitic capacitance.
 
 % Review response: omit a separate drain/gate/source/body connection table.
 % The labeled schematics already show those connections.
@@ -130,6 +133,7 @@ return to $V_{DD}$. The output is $v_{\mathrm{IF}}=v_{\mathrm{outp}}-v_{\mathrm{
 The LO pair operates as a current switch; the RF transconductor is
 single-ended. The 1~V supply makes transconductor bias and
 switch headroom competing design constraints.
+The complete active testbench, including device values and source settings, is shown later in Fig.~\ref{fig:active-schematic} on page~\pageref{fig:active-schematic}.
 
 % Response to the CLP/CLN question: these are the explicit 10-fF output loads
 % disclosed in the preceding section, not the transistor's Cgs/Cgd parasitics.
@@ -153,6 +157,7 @@ The RF source DC level is zero. The 0.5~V LO common mode provides gate drive
 without an RF transconductance stage. Finite switch resistance and source/load
 interaction cause conversion loss. Zero core DC power excludes the energy
 supplied by the ideal external LO driver.
+The complete passive testbench is shown later in Fig.~\ref{fig:passive-schematic} on page~\pageref{fig:passive-schematic}.
 
 \schematicfigure{passive_schematic.png}{Passive mixer testbench with device
 values, output loads and source settings.}{fig:passive-schematic}
@@ -312,3 +317,34 @@ LO-driver circuitry are outside the simulated circuit boundary.
     return {'generated_design.tex': design, 'generated_active.tex': active,
             'generated_passive.tex': passive, 'generated_methods.tex': methods,
             'generated_results.tex': results}
+
+
+def sentence_lines(source):
+    """Keep prose sentences together without reflowing tables or display math."""
+    lines, paragraph, depth = [], [], 0
+
+    def flush():
+        if paragraph:
+            lines.extend(re.split(r'(?<=[.!?])\s+(?=[A-Z])', ' '.join(paragraph)))
+            paragraph.clear()
+
+    environments = r'(?:figure\*?|table|tabularx|equation|align|minipage)'
+    for line in source.splitlines():
+        if depth or not line.strip() or line.lstrip().startswith(('\\', '%')):
+            flush()
+            lines.append(line)
+        else:
+            paragraph.append(line.strip())
+        depth += len(re.findall(r'\\begin\{' + environments + r'\}', line))
+        depth -= len(re.findall(r'\\end\{' + environments + r'\}', line))
+    flush()
+    return '\n'.join(lines) + '\n'
+
+
+def document(result):
+    """Compose one editable report.tex; section names are internal keys only."""
+    source = MAIN.replace(r'\input{macros}', MACROS.strip())
+    for name, body in sections(result).items():
+        source = source.replace(r'\input{sections/' + name.removesuffix('.tex') + '}', body.strip())
+    source = source.replace(r'\input{sections/user_discussion}', '')
+    return sentence_lines(source)

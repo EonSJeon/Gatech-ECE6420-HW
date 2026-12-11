@@ -31,9 +31,11 @@ def inspect(pdf,output_dir,dpi=135):
         page_digits=len(str(len(doc)))
         for i,page in enumerate(doc):
             spans=[s for b in page.get_text("dict")["blocks"] for l in b.get("lines",[]) for s in l["spans"] if s["text"].strip()]
-            body=[s for s in spans if 44<s["bbox"][1]<page.rect.height-44]
+            # Text extraction uses unrotated coordinates; pdflscape rotates the displayed page.
+            displayed=lambda span: fitz.Rect(span["bbox"])*page.rotation_matrix
+            body=[s for s in spans if 44<displayed(s).y0<page.rect.height-44]
             for s in spans:
-                r=fitz.Rect(s["bbox"])
+                r=displayed(s)
                 if r.x0<-.5 or r.y0<-.5 or r.x1>page.rect.width+.5 or r.y1>page.rect.height+.5:
                     audit["out_of_page_spans"].append({"page":i+1,"text":s["text"],"bbox":list(r)})
             image_path=output_dir/f"page-{i+1:02d}.png"
@@ -42,6 +44,8 @@ def inspect(pdf,output_dir,dpi=135):
             text=" ".join(s["text"] for s in body)
             if len(text.strip())<40:audit["body_empty_pages"].append(i+1)
             audit["pages"].append({"page":i+1,"body_text_characters":len(text),
+                "display_width_pt":page.rect.width,"display_height_pt":page.rect.height,
+                "rotation":page.rotation,
                 "min_body_font_pt":min((s["size"] for s in body),default=None),
                 "raster_images":len(page.get_images()),"render":str(image_path),
                 "opening_text":text[:180]})

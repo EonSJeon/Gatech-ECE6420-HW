@@ -1,0 +1,107 @@
+{
+  "verified_utc": "2026-11-20T23:45:02.226479+00:00",
+  "overleaf_project": "https://www.overleaf.com/project/6af68c3c1b2af4608fb66bfd",
+  "preserved_user_comment_commit": "324d98c4b24fdf2870d170e30bc61a29d1c74620",
+  "synchronized_commit": "4fd4e49fd3beebcbb6e28a3bfaa745c785aef7eb",
+  "entrypoint": "report.tex",
+  "source_sha256": "8a3514fb9ddefa2af741ca124691472470af8fddb3e9a56412d720f9e5ee9a8e",
+  "source_layout": "Single editable TeX file with continuous two-column discussion, followed by both landscape schematic sheets, then grouped plots. Final discussion page has balanced columns.",
+  "comments_applied": {
+    "physical_values": "Names actual RF source peak, source DC bias, series resistance, device dimensions and output branch loads.",
+    "load_choice": "States that 500 ohms per branch was a fixed chosen comparison condition, not an optimized value; differential resistive load is 1 kohm.",
+    "single_balance": "One LO-driven switching pair; single-ended RF input, opposite-phase LO and differential IF output.",
+    "signal_measurements": "Lists RF input-node peak, differential 200 MHz IF peak and IF power with mixer connected.",
+    "hand_calculations": "Shows available source power, IF load power, voltage gain, passive power conversion loss and active DC output-voltage check.",
+    "software_fields": "Port amplitude/DC-entry conventions, normalized PAC reference and noise harmonic-index implementation are retained only in source comments.",
+    "linearity_noise": "Short physical definitions for P1dB, IIP3, SSB/DSB noise figure and folded noise.",
+    "layout": "Body flows continuously across pages 1/2. Both schematics follow on landscape pages 3/4; all grouped plots are last on pages 5/6. No prose, numeric data, equations or image bytes changed."
+  },
+  "preserved_user_deletions": [
+    "refs.bib",
+    "earlier finger-count comments",
+    "removed SSB/DSB and circuit-boundary prose"
+  ],
+  "images": {
+    "count": 16,
+    "all_bytes_unchanged": true
+  },
+  "measurements_sha256": "2e338d97a1dc3d196e8af5c87401875f556bc9819e01f23743583838e1afe41f",
+  "measurements_unchanged": true,
+  "assignment_sha256": "4b4ef9582acbdabc1c385d1912e1ea180ef239a8fda11ac85b1510cb2db8302b",
+  "assignment_unchanged": true,
+  "bibliography": {
+    "display": "complete opening footnote",
+    "references_section": false,
+    "assignment_citation": false,
+    "user_export_preserved": "overleaf/export-data.bib"
+  },
+  "validation": {
+    "targeted_source_tests_passed": 4,
+    "local_compiler": "Tectonic/XeTeX (Overleaf uses pdfLaTeX)",
+    "local_pages": 6,
+    "landscape_pages": [
+      3,
+      4
+    ],
+    "plot_pages": [
+      5,
+      6
+    ],
+    "layout_bounds_passed": true,
+    "all_pages_visually_reviewed": true,
+    "valid_internal_links": 11,
+    "unique_labels": 29,
+    "source_package_files": 20,
+    "overleaf_ahead": 0,
+    "overleaf_behind": 0,
+    "overleaf_worktree_clean": true,
+    "overleaf_web_compile_verified": false,
+    "local_compile_notes": "No undefined references, overfull boxes, underfull boxes or balance warnings. Existing XeTeX class-initialization font substitutions remain.",
+    "explicit_page_order_assertions_passed": true,
+    "grouped_plot_panel_counts": [
+      4,
+      2,
+      4,
+      2
+    ],
+    "text_image_overlaps": 0,
+    "critical_text_complete": true,
+    "prose_and_table_data_unchanged": true,
+    "raw_measurements_unchanged": true,
+    "software_fields_in_body": false,
+    "all_comment_topics_verified_in_pdf": true,
+    "physical_calculations_verified": true,
+    "source_prose_words_before": 836,
+    "source_prose_words_after": 836,
+    "body_pages": [
+      1,
+      2
+    ],
+    "schematics_before_plots": true,
+    "schematics_after_complete_body": true,
+    "last_body_page_columns_balanced": true
+  },
+  "technical_verification_sources": [
+    "https://community.cadence.com/cadence_technology_forums/f/rf-design/40218/how-to-set-input-power-in-transient-simulation",
+    "https://community.cadence.com/cadence_technology_forums/f/rf-design/22630/pac-magnitude-cadence-acronym-guide",
+    "https://community.cadence.com/cadence_technology_forums/f/rf-design/24473/phase-noise-to-phase-jitter-for-square-waves",
+    "https://community.cadence.com/cadence_blogs_8/b/rf/posts/guidelines-for-setting-pnoise-hbnoise-sidebands-to-get-accurate-results",
+    "https://www.minicircuits.com/app/AN00-009.pdf"
+  ],
+  "source_snapshot": ".local/report_snapshots/20261120T234255Z_continuous_body_layout",
+  "qa_pdf": ".local/overleaf-continuous-body-build/report.pdf",
+  "verification_details": ".local/overleaf-continuous-body-build/final-verification.json",
+  "physical_checks": {
+    "active": {
+      "rf_node_mv_peak": 1.11795374035983,
+      "if_mv_peak": 3.0178407682712116,
+      "if_power_nw": 4.553681451319888
+    },
+    "passive": {
+      "rf_node_mv_peak": 1.0150433454222583,
+      "if_mv_peak": 0.5652856366647081,
+      "if_power_nw": 0.15977392550971217
+    }
+  },
+  "dc_hand_check_v": 0.8287311996463345
+}

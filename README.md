@@ -1,38 +1,41 @@
-# ECE6420 - Wireless IC Design
+# ECE6420 — Circuit Simulation Homework
 
-Georgia Tech ECE6420 circuit-simulation homework and projects. The course covers RF nonlinearity/noise, receivers, LNAs, mixers, VCOs and PLLs. See the [course syllabus](course/ECE6420_Syllabus_2026%20Fall.pdf).
+Cadence/Spectre simulation projects for Georgia Tech ECE6420 Wireless IC Design.
 
-The current assignment is [HW05: Common-gate LNA](HW05/README.md).
+| Project | Circuit | Main deliverables |
+| --- | --- | --- |
+| [HW05](HW05/README.md) | Common-gate LNA and cascaded amplifier | [Overview notebook](HW05/notebooks/00_overview.ipynb), [plots](HW05/results/figures/), reference/generated netlists, numerical results |
+| [HW09](HW09/README.md) | Single-balanced active and passive mixers | [Report PDF](HW09/output/pdf/HW09_mixer_design_report.pdf), [LaTeX source](HW09/overleaf/report.tex), [Cadence review notebook](HW09/notebooks/01_cadence_gui_review.ipynb), Virtuoso schematics, ADE states and exported plots |
 
-Open [HW05/notebooks/00_overview.ipynb](HW05/notebooks/00_overview.ipynb), select **ECE6420 (Local)**, connect GlobalProtect, and choose **Run All**. Computation runs through SSH on the school server; received numerical data is plotted in the local kernel. FFT plots use stems. No remote notebook kernel or Remote SSH extension is required.
+Each homework folder contains its assignment, source files, setup instructions, measured results and validation tools. The HW09 report has continuous discussion first, followed by the schematic sheets and grouped plots. The original assignments remain alongside the solutions.
 
-```text
-course/                 Course syllabus
-HW05/
-  references/           Assignment and solution PDFs
-  netlists/reference/   Immutable reference netlists
-  netlists/generated/   Generated netlists
-  notebooks/            Current notebook source
-  lib/                  Shared computation, transfer and plotting functions
-  results/              Numerical results and locally rendered figures
-  simulation/           PSF, logs and worker status
-  tools/                Execution and synchronization tools
+## Review saved results
+
+Install the requirements for the homework you want to review in a local Python environment:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r HW05/requirements.txt -r HW09/requirements.txt
+python HW05/tools/setup_local_kernel.py
 ```
 
-The local and remote homework roots correspond directly:
+Open a notebook locally and select **ECE6420 (Local)**. For HW05, set `EXECUTION_MODE = "review"` to display saved numerical data without running Spectre. For HW09, the Cadence review notebook displays the existing schematic and ViVA exports; it does not launch a new simulation.
 
-```text
-Local:  Gatech-ECE6420/HW05
-Remote: /nethome/sjeon84/Gatech-ECE6420/HW05
+The HW09 report can be read directly as a PDF or compiled from `HW09/overleaf/report.tex` with pdfLaTeX and the supplied IEEE conference class. Its figures are included in the source folder.
+
+## Run simulations
+
+Rerunning the experiments requires access to Cadence/Spectre, the course process models and a licensed school server. Configure your own SSH alias or private `.remote.env` using each homework's `tools/remote.env.example`; see the corresponding README for the workflow. Process models, credentials, virtual environments and raw simulator working directories are not distributed. The saved numerical results and report assets are included for offline review.
+
+## Verification
+
+From the repository root, with the requirements installed:
+
+```sh
+python -m unittest discover -s HW05/tests -v
+python -m unittest discover -s HW09/tests -v
+python HW09/tools/build_cadence_tex.py --check-only
 ```
 
-The named local kernel is already registered on this Mac. See [HW05 setup and execution](HW05/README.md) for registration commands, parameter editing and offline review mode. The [common prompt](prompt/Common%20Prompt%20%E2%80%94%20ECE%20Circuit%20Simulation%20Homework%20with%20Cadence_Spectre.md) records conventions for later assignments.
-
-## Zotero reading library
-
-The [ECE6420 Zotero collection](docs/zotero/papers/README.md) mirrors the collection under Favorites, including native annotations. Run `./tools/open-vscode.sh` to start the background mirror. See [connection, commands, and publishing limits](docs/zotero/ZOTERO_VSCODE_SETUP.md). Reviews follow [Zotero Paper Review Common Prompt](prompt/Zotero%20Paper%20Review%20Common%20Prompt.md).
-
-
-## HW09 - Single-balanced mixers
-
-[HW09](HW09/README.md) contains native Virtuoso active/passive mixer schematics, the ADE simulation campaign, measured results, and a schematic rebuild guide. The [editable report source](HW09/overleaf/main.tex) is synchronized with [Overleaf](https://www.overleaf.com/project/6af68c3c1b2af4608fb66bfd) and uses native Cadence day-mode figures. Open [the GUI results review notebook](HW09/notebooks/01_cadence_gui_review.ipynb) with the **ECE6420 (Local)** kernel to inspect existing results and exported images.
+These checks validate the workflows, result handling and existing Cadence export provenance without starting a simulator. Assignment-specific measurement caveats are documented in each project's README.

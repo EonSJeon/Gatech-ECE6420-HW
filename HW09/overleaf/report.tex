@@ -1,0 +1,245 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array,float,pdflscape,balance}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+% The plot gallery at the end uses full-width, fixed groups in one-column mode.
+\newenvironment{widefigure}{\begin{figure}[H]\centering}{\end{figure}}
+\newcommand{\schematicfigure}[3]{%
+  \begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.87\textwidth,keepaspectratio]{#1}
+  \caption{#2}
+  \label{#3}
+  \end{figure}}
+\title{HW09: Single-Balanced Mixer Design}
+\author{\IEEEauthorblockN{Sangeon Jeon}
+\IEEEauthorblockA{ECE6420 Wireless IC Design\\Georgia Institute of Technology}}
+\begin{document}
+\raggedbottom
+\maketitle
+\section{Circuits and Design Values}
+% Assignment Sec. 2(a,b): implement single-balanced active and passive mixers.
+The active and passive cores follow textbook Figs.~6.42 and~6.15(b), respectively.\footnote{B.~Razavi, \emph{RF Microelectronics}, 2nd ed., Prentice Hall, 2012.}
+Both have a single-ended RF input, opposite-phase LO drives and a differential IF output.
+Each uses one LO-driven switching pair, hence single-balanced.
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{.53\columnwidth}
+\centering
+\includegraphics[trim=380bp 45bp 0bp 0bp,clip,width=\linewidth]{Fig6.15.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{.43\columnwidth}
+\centering
+\includegraphics[trim=0bp 43bp 0bp 0bp,clip,width=\linewidth]{Fig6.42.png}
+\end{minipage}
+\caption{Core topologies reproduced from the textbook cited in the opening footnote: passive mixer (left, Fig.~6.15(b)) and active mixer (right, Fig.~6.42).}
+\label{fig:topologies}
+\end{figure}
+
+% Assignment Sec. 1: 45-nm CMOS, RF=5.8 GHz, LO=5.6 GHz, IF=0.2 GHz, VDD=1 V, LO swing<1 Vpp.
+The NCSU 45-nm circuits use a 1~V supply and downconvert 5.8~GHz with a 5.6~GHz LO to 200~MHz IF.
+Each LO leg has a 0.2~V peak amplitude, giving 0.4~V peak-to-peak per leg and 0.8~V differential peak-to-peak.
+All transistor bodies are grounded.\footnote{Figures use day mode because the night-mode exports were difficult to read.}
+
+% Chosen values, not assignment-supplied values. L=50 nm is the selected device length in the 45-nm process.
+\begin{table}[H]
+\caption{Circuit values}
+\label{tab:design}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}Xrr@{}}
+\toprule
+Parameter & Active & Passive \\
+\midrule
+RF transistor width ($\mu$m) & 15 & -- \\
+Each LO switch width ($\mu$m) & 20 & 20 \\
+Channel length (nm) & 50 & 50 \\
+Each branch resistor $R_L$ ($\Omega$) & 500 & 500 \\
+Each output capacitor $C_L$ (fF) & 10 & 10 \\
+RF source DC bias (V) & 0.65 & 0 \\
+LO common-mode bias (V) & 0.80 & 0.50 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Active and Passive Operation}
+In the active mixer, M1 converts RF voltage to current, and the LO pair M2--M3 alternately directs that current through the two resistors connected to $V_{DD}$.
+The passive mixer instead switches the RF voltage between two outputs, each loaded by a resistor to ground.
+The 20~$\mu$m width in Table~\ref{tab:design} applies to each LO-driven MOS switch.
+Both outputs are read as $v_{\mathrm{IF}}=v_{\mathrm{outp}}-v_{\mathrm{outn}}$.
+The complete active and passive testbenches are in Figs.~\ref{fig:active-schematic} and~\ref{fig:passive-schematic}, on pages~\pageref{fig:active-schematic} and~\pageref{fig:passive-schematic}.
+
+\subsection{Load and Bias Choice}
+The 500~$\Omega$ branch resistors and 10~fF capacitors are common comparison loads chosen for these designs.
+The resistor value was held fixed during device and bias selection, rather than optimized.
+The two resistors present a 1~k$\Omega$ differential resistive load.
+For the active mixer, increasing $R_L$ gives more output voltage per signal current but leaves less DC voltage headroom.
+
+\section{Input and Measured Quantities}
+% Rs=50 ohms and the -55 dBm test level are chosen source conditions, not assignment requirements.
+The RF source is connected to the mixer through a series resistance $R_s=50~\Omega$.
+Its sinusoidal source voltage is
+\begin{equation}
+v_s(t)=V_{\mathrm{RF,DC}}+V_s\cos(2\pi f_{\mathrm{RF}}t),
+\label{eq:source}
+\end{equation}
+where $f_{\mathrm{RF}}=5.8$~GHz and $V_s=1.125$~mV peak.
+The source resistance does not imply a matched mixer input.
+
+\subsection{Signal Levels and Conversion Gain}
+Table~\ref{tab:amplitudes} lists measured voltage components and the IF power calculated from them, with the mixer connected.
+The gain calculation uses the 200~MHz component of $v_{\mathrm{outp}}-v_{\mathrm{outn}}$, not the peak of the full waveform containing LO feedthrough.
+\begin{table}[H]
+\caption{RF and IF signal levels}
+\label{tab:amplitudes}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}Xrr@{}}
+\toprule
+Quantity & Active & Passive \\
+\midrule
+RF input node, 5.8 GHz (mV peak) & 1.118 & 1.015 \\
+Differential IF, 200 MHz (mV peak) & 3.018 & 0.5653 \\
+IF power in both loads (nW) & 4.554 & 0.1598 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+For a common source reference, the input power is defined by
+\begin{equation}
+P_{\mathrm{in,av}}=\frac{V_s^2}{8R_s}\simeq3.162~\mathrm{nW}=-55~\mathrm{dBm}.
+\label{eq:pin}
+\end{equation}
+This low RF level is used to measure gain before compression.
+For differential IF peak voltage $V_{\mathrm{IF}}$, the signal power in the two 500~$\Omega$ loads is
+\begin{equation}
+P_{\mathrm{IF}}=\frac{V_{\mathrm{IF}}^2}{4R_L}=\frac{V_{\mathrm{IF}}^2}{2000~\Omega}.
+\label{eq:pout}
+\end{equation}
+The source-to-IF voltage gain and power gain are
+\begin{align}
+G_V&=20\log_{10}\!\left(\frac{V_{\mathrm{IF}}}{V_s}\right),
+\label{eq:gv}\\
+G_T&=10\log_{10}\!\left(\frac{P_{\mathrm{IF}}}{P_{\mathrm{in,av}}}\right).
+\label{eq:gt}
+\end{align}
+Using $V_s$ as the voltage reference includes input loading in the reported gain.
+For example, the active voltage gain is $20\log_{10}(3.018/1.125)=8.57$~dB.
+Conversion loss is the input-to-output power ratio, $L_c=-G_T$.
+For the passive mixer,
+\begin{equation}
+L_c=10\log_{10}\!\left(\frac{3.162}{0.1598}\right)=12.96~\mathrm{dB}.
+\label{eq:conversion-loss}
+\end{equation}
+The source and load resistances differ, so voltage gain and power gain have different numerical values.
+
+% Balance the final discussion page before the full-page schematic/plot gallery.
+\balance
+\subsection{DC Bias Check}
+The active mixer draws 0.685~mA from the 1~V supply, giving 0.685~mW DC power.
+With approximately equal branch currents, a simple DC check gives
+\begin{equation}
+V_{\mathrm{out,DC}}\approx1~\mathrm{V}-\frac{0.685~\mathrm{mA}}{2}(500~\Omega)
+=0.829~\mathrm{V},
+\label{eq:dc-check}
+\end{equation}
+which agrees with the measured mean output voltage.
+The passive core has zero DC supply power, excluding the external LO driver.
+
+\subsection{Linearity and Noise}
+The input 1~dB compression point is where conversion gain falls 1~dB below its low-level value.
+It is $-15.55$~dBm for the active mixer and $-15.08$~dBm for the passive mixer.
+For IIP3, two RF tones at 5.79 and 5.81~GHz produce IF tones at 190 and 210~MHz and IM3 products at 170 and 230~MHz.
+A 1~dB input increase gives approximately 1~dB growth of the IF tones and 3~dB growth of IM3 in the low-level region.
+Extrapolating these trends gives IIP3 values of $-2.72$ and $-5.47$~dBm per tone, respectively.
+
+Noise figure measures the degradation of signal-to-noise ratio.
+SSB counts 5.8~GHz as the desired signal band, while DSB counts both 5.8 and 5.4~GHz.
+Noise from both bands and higher LO-folded bands, as well as device and load-resistor noise, contributes to the IF output.
+The noise calculation is separate from the deterministic transient waveforms.
+
+\section{Performance Comparison}
+Table~\ref{tab:performance} compares the loaded mixer cores under the source and load conditions above.
+The active mixer provides gain and lower noise figure at the cost of DC power.
+The passive mixer uses no core DC supply but has 12.96~dB power conversion loss.
+These results describe the 500~$\Omega$ branch-load circuits, not a mixer matched to a 50~$\Omega$ IF instrument.
+\begin{table}[H]
+\caption{Performance at 200 MHz IF}
+\label{tab:performance}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}Xrr@{}}
+\toprule
+Parameter & Active & Passive \\
+\midrule
+Source-to-IF voltage gain (dB) & 8.57 & -5.98 \\
+Power conversion gain $G_T$ (dB) & 1.58 & -12.96 \\
+Power conversion loss $L_c$ (dB) & -1.58 & 12.96 \\
+Loaded SSB NF (dB) & 11.15 & 16.69 \\
+Loaded DSB NF (dB) & 8.12 & 13.71 \\
+IIP3 (dBm/tone) & -2.72 & -5.47 \\
+Input P1dB (dBm) & -15.55 & -15.08 \\
+Core DC power (mW) & 0.685 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+The waveform/spectrum, compression, linearity and noise comparisons appear in Figs.~\ref{fig:waveform-grid}--\ref{fig:noise-pair} at the end.
+
+% Reproduction notes only: RFPORT r=50 ohms. The source peak is 1.12468265 mV.
+% The port amplitude field uses the matched-voltage convention and is 0.562341325 mV.
+% Its active/passive DC fields are 0.325/0 V, corresponding to source biases of 0.65/0 V.
+% PAC uses port magnitude 0.5 V (source reference 1 V) to obtain normalized transfer functions.
+% Noise is evaluated about the LO-periodic state, with maxsideband=63 (maximum harmonic index).
+% Those software fields do not add a matched termination or disconnect the mixer.
+% All measured values are unchanged. Source selection/bias/load records are preserved locally.
+
+% Complete schematic sheets follow the uninterrupted two-column discussion.
+\clearpage
+\onecolumn
+\begin{landscape}
+\vspace*{\fill}
+\schematicfigure{active_schematic.png}{Active mixer testbench with device values, output loads and source settings.}{fig:active-schematic}
+\vspace*{\fill}
+\clearpage
+\vspace*{\fill}
+\schematicfigure{passive_schematic.png}{Passive mixer testbench with device values, output loads and source settings.}{fig:passive-schematic}
+\vspace*{\fill}
+\end{landscape}
+
+% Grouped simulation plots follow all discussion and comparison tables.
+\clearpage
+\onecolumn
+\begin{widefigure}
+\subfloat[Passive transient.\label{fig:passive-transient}]{\includegraphics[width=.475\textwidth]{passive_transient.png}}\hfill
+\subfloat[Passive spectrum.\label{fig:passive-spectrum}]{\includegraphics[width=.475\textwidth]{passive_spectrum.png}}\\[4pt]
+\subfloat[Active transient.\label{fig:active-transient}]{\includegraphics[width=.475\textwidth]{active_transient.png}}\hfill
+\subfloat[Active spectrum.\label{fig:active-spectrum}]{\includegraphics[width=.475\textwidth]{active_spectrum.png}}
+\caption{Transient waveforms and spectra at $-55$~dBm available input power. Each transient panel shows the RF input-node voltage minus DC bias above the unfiltered differential output. Each spectrum panel shows full-band and IF views with 50~MHz DFT bins.}
+\label{fig:waveform-grid}
+\end{widefigure}
+
+\begin{widefigure}
+\subfloat[Active mixer.\label{fig:active-compression}]{\includegraphics[width=.475\textwidth]{active_compression.png}}\hfill
+\subfloat[Passive mixer.\label{fig:passive-compression}]{\includegraphics[width=.475\textwidth]{passive_compression.png}}
+\caption{Conversion gain versus available input power. The horizontal reference marks a 1~dB reduction from the low-level gain.}
+\label{fig:compression-pair}
+\end{widefigure}
+\clearpage
+\begin{widefigure}
+\subfloat[Active amplitude trends.\label{fig:active-iip3}]{\includegraphics[width=.475\textwidth]{active_iip3.png}}\hfill
+\subfloat[Active two-tone spectrum.\label{fig:active-twotone_spectrum}]{\includegraphics[width=.475\textwidth]{active_twotone_spectrum.png}}\\[4pt]
+\subfloat[Passive amplitude trends.\label{fig:passive-iip3}]{\includegraphics[width=.475\textwidth]{passive_iip3.png}}\hfill
+\subfloat[Passive two-tone spectrum.\label{fig:passive-twotone_spectrum}]{\includegraphics[width=.475\textwidth]{passive_twotone_spectrum.png}}
+\caption{Two-tone linearity. The first and third-order trends are compared over $-40$ to $-30$~dBm input per tone. Spectra at $-35$~dBm per tone show IF fundamentals at 190/210~MHz and IM3 products at 170/230~MHz.}
+\label{fig:linearity-grid}
+\end{widefigure}
+
+\begin{widefigure}
+\subfloat[Active mixer.\label{fig:active-noise}]{\includegraphics[width=.475\textwidth]{active_noise.png}}\hfill
+\subfloat[Passive mixer.\label{fig:passive-noise}]{\includegraphics[width=.475\textwidth]{passive_noise.png}}
+\caption{Loaded SSB and DSB noise figures. Device and load-resistor noise are included.}
+\label{fig:noise-pair}
+\end{widefigure}
+\end{document}

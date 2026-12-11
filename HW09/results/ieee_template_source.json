@@ -3,7 +3,11 @@
   "source_sha256": "4c0539eed7bd4221d026382a56c57ec1668c55a8ca72b581f7a28654401dedc9",
   "class_member": "Conference-LaTeX-template_10-17-19/IEEEtran.cls",
   "class_path": "overleaf/IEEEtran.cls",
-  "class_sha256": "c972aca108fda004c3514d63658e02816da2e54d9a1451e870b9bd970e003f55",
+  "class_sha256": "da751920a317ed318b7b5cd7fa585a6cc7d28502d457856382e9be24b10a3bd7",
   "margins_fonts_columns": "Unmodified conference defaults",
-  "preserved_user_upload_commit": "7fbf224"
+  "preserved_user_upload_commit": "7fbf224",
+  "class_archive_sha256": "c972aca108fda004c3514d63658e02816da2e54d9a1451e870b9bd970e003f55",
+  "class_content_unchanged": true,
+  "class_line_endings": "LF, normalized by the user in Overleaf",
+  "preserved_editorial_user_commit": "0b5d904"
 }

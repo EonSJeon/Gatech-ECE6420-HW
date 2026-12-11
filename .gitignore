@@ -3,11 +3,8 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .venv/
+.cache/
+.local/
 .remote.env
 HW05/simulation/*
 !HW05/simulation/.gitkeep
-HW05/results/figures/
-
-# Zotero runtime, private snapshots, and generated collection PDFs
-.local/
-docs/zotero/papers/

@@ -7,17 +7,17 @@
   "git_metadata": ".local/overleaf-git",
   "automatic_sync": false,
   "credential_storage": "Existing macOS osxkeychain helper reused; no project credential file",
-  "verified_utc": "2026-11-13T20:13:02.912884+00:00",
-  "head": "15cb2f98b948a5ee454447ad22fc9b50ede655b9",
-  "remote_head": "15cb2f98b948a5ee454447ad22fc9b50ede655b9",
+  "verified_utc": "2026-11-20T23:45:02.226479+00:00",
+  "head": "4fd4e49fd3beebcbb6e28a3bfaa745c785aef7eb",
+  "remote_head": "4fd4e49fd3beebcbb6e28a3bfaa745c785aef7eb",
   "local_to_overleaf_commit": "d64be79c4130ae8784acd13e999146dbf2d72e66",
   "overleaf_to_local_commit": "f36e8e61faed6813f9e4525f3099ea4918a1f7c2",
   "roundtrip_file": "overleaf/README.md",
   "roundtrip_sha256": "0e5f3dd045d28f1480e83b900e99ec2517c98da7848b43f0cf4d9f0d001dada9",
   "roundtrip_method": "A source-folder commit was pushed with ordinary Git; an additional README line was edited through the Overleaf web GUI and received with a fast-forward-only pull.",
-  "latest_local_to_overleaf_commit": "15cb2f98b948a5ee454447ad22fc9b50ede655b9",
-  "current_readme_sha256": "98b629fccddbe213049f380fd6f768b452e942fbe0b07f590a01b0ea3a8c643c",
-  "build_manifest_sha256": "3af94b5ef1a63fc53cce017ee81fcd041250e1d0264cd804c6dc05655c25c624",
+  "latest_local_to_overleaf_commit": "4fd4e49fd3beebcbb6e28a3bfaa745c785aef7eb",
+  "current_readme_sha256": "3a01d405c663a969ee6b2150ca6c7e9aad1f2270becb98e23f72218b0fd2e5be",
+  "build_manifest_sha256": "1e2fab85d2ad43627069f168e59b54c4ee9facd3b877ff2f10c2974c66c5e9cf",
   "gui_results_sha256": "2e338d97a1dc3d196e8af5c87401875f556bc9819e01f23743583838e1afe41f",
   "native_figure_counts": {
     "schematics": 2,
@@ -46,9 +46,11 @@
     "figures_reviewed": 15,
     "source_images_reviewed": 16,
     "clipping_or_overlap_observed": false,
-    "compiled_pdf_downloaded": false
+    "compiled_pdf_downloaded": false,
+    "historical_preview": true,
+    "not_verified_for_current_source": true
   },
-  "previous_source_commit": "a77786765fff7c79135c52748d9ddde02c668607",
+  "previous_source_commit": "324d98c4b24fdf2870d170e30bc61a29d1c74620",
   "figure_theme": "native day mode; white native ViVA and schematic exports",
   "preserved_overleaf_user_commit": "36f406e",
   "native_dark_export": {
@@ -126,5 +128,68 @@
     "synchronized_commit": "a77786765fff7c79135c52748d9ddde02c668607"
   },
   "ieee_report_review": "results/ieee_report_review.json",
-  "preserved_editorial_user_commit": "7fbf224"
+  "preserved_editorial_user_commit": "324d98c4b24fdf2870d170e30bc61a29d1c74620",
+  "current_entrypoint": "report.tex",
+  "latest_comment_review": "results/overleaf_comment_review.json",
+  "current_bibliography": {
+    "display": "complete opening footnote",
+    "references_section": false,
+    "assignment_citation": false,
+    "user_export_preserved": "overleaf/export-data.bib"
+  },
+  "latest_local_compile_review": {
+    "targeted_source_tests_passed": 4,
+    "local_compiler": "Tectonic/XeTeX (Overleaf uses pdfLaTeX)",
+    "local_pages": 6,
+    "landscape_pages": [
+      3,
+      4
+    ],
+    "plot_pages": [
+      5,
+      6
+    ],
+    "layout_bounds_passed": true,
+    "all_pages_visually_reviewed": true,
+    "valid_internal_links": 11,
+    "unique_labels": 29,
+    "source_package_files": 20,
+    "overleaf_ahead": 0,
+    "overleaf_behind": 0,
+    "overleaf_worktree_clean": true,
+    "overleaf_web_compile_verified": false,
+    "local_compile_notes": "No undefined references, overfull boxes, underfull boxes or balance warnings. Existing XeTeX class-initialization font substitutions remain.",
+    "explicit_page_order_assertions_passed": true,
+    "grouped_plot_panel_counts": [
+      4,
+      2,
+      4,
+      2
+    ],
+    "text_image_overlaps": 0,
+    "critical_text_complete": true,
+    "prose_and_table_data_unchanged": true,
+    "raw_measurements_unchanged": true,
+    "software_fields_in_body": false,
+    "all_comment_topics_verified_in_pdf": true,
+    "physical_calculations_verified": true,
+    "source_prose_words_before": 836,
+    "source_prose_words_after": 836,
+    "body_pages": [
+      1,
+      2
+    ],
+    "schematics_before_plots": true,
+    "schematics_after_complete_body": true,
+    "last_body_page_columns_balanced": true
+  },
+  "current_report_edit": {
+    "scope": "Continuous body followed by schematic sheets, then grouped plots",
+    "synchronized_commit": "4fd4e49fd3beebcbb6e28a3bfaa745c785aef7eb",
+    "source_sha256": "8a3514fb9ddefa2af741ca124691472470af8fddb3e9a56412d720f9e5ee9a8e",
+    "simulation_data_unchanged": true,
+    "prose_and_table_data_unchanged": true,
+    "images_unchanged": true,
+    "review": "results/overleaf_comment_review.json"
+  }
 }

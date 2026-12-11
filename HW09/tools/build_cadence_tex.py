@@ -3,8 +3,8 @@
 
 This tool never compiles a PDF, invokes a simulator, or uploads files. Complete
 GUI results and unchanged provenance files are required before any output write.
-Generated sections/native figures are refreshed; main.tex, macros.tex, and
-sections/user_discussion.tex are preserved unless --refresh-template is used.
+The complete editable report.tex is preserved unless --refresh-template is used.
+Figure assets and their measurement manifest are refreshed from verified data.
 User-supplied topology images are preserved and recorded separately.
 """
 from __future__ import annotations
@@ -183,7 +183,19 @@ def validate(root):
     return result,baseline,path
 
 
-from ieee_report import MAIN, MACROS, sections as report_sections
+from ieee_report import document as report_document
+
+
+def write_report(output, result, refresh=False):
+    """Preserve the user's single-file report on routine evidence refreshes."""
+    path = output / 'report.tex'
+    if path.exists():
+        if path.is_symlink() or not path.is_file():
+            raise ValueError('The editable report must be a regular source file')
+        if not refresh:
+            return path
+    path.write_text(report_document(result))
+    return path
 
 
 def build(root,refresh_template=False):
@@ -196,7 +208,10 @@ def build(root,refresh_template=False):
         raise ValueError("The supplied IEEEtran class changed")
     previous_path=output/"build_manifest.json"
     previous=json.loads(previous_path.read_text()) if previous_path.is_file() else {}
-    for directory in (output,output/"sections",output/"figures"):directory.mkdir(parents=True,exist_ok=True)
+    if ((output/'report.tex').exists() and not refresh_template and previous
+            and previous.get('gui_results_sha256') != sha(result_path)):
+        raise ValueError('Measurements changed; reconcile the editable report with the new data before refreshing it')
+    for directory in (output,output/"figures"):directory.mkdir(parents=True,exist_ok=True)
     copied={}
     def copy_image(spec,name):
         source=inside(root,spec["image_path"])
@@ -207,14 +222,14 @@ def build(root,refresh_template=False):
         copy_image(spec,spec["kind"]+"_"+spec["role"]+".png")
     for spec in result["native_schematic_figures"]:
         copy_image(spec,spec["kind"]+"_schematic.png")
-    sections=report_sections(result)
-    for name,body in sections.items():
-        (output/"sections"/name).write_text("% Data-derived report section; editorial comments are preserved in this template.\n"+body.strip()+"\n")
-    templates={"main.tex":MAIN,"macros.tex":MACROS,
-               "sections/user_discussion.tex":"% Editable discussion: preserved on later generation.\n"}
-    for name,content in templates.items():
-        path=output/name
-        if refresh_template or not path.exists():path.write_text(content)
+    report=write_report(output,result,refresh_template)
+    bibliography=output/"refs.bib"
+    bibliography_evidence=None
+    if bibliography.exists():
+        if bibliography.is_symlink() or not bibliography.is_file():
+            raise ValueError("The maintained bibliography must be a regular source file")
+        bibliography_evidence={"path":"refs.bib","sha256":sha(bibliography),"style":"IEEEtran",
+                               "display":"footnote" if r"\nobibliography{refs}" in report.read_text() else "references"}
     archived=[]
     archive=root/"results/cadence_gui/archived_source_figures/ieee_migration"
     for name,evidence in previous.get("figures",{}).items():
@@ -242,15 +257,27 @@ def build(root,refresh_template=False):
             "numerical_plot_evidence":result["numerical_plot_figures"],
             "native_plot_comparison":result.get("native_plot_comparison"),
             "archived_former_generated_figures":archived,"compiled_pdf":False,"external_upload":False,
-            "generated_sections":sorted(sections),"preserved_template_files":sorted(templates),
+            "entrypoint":"report.tex","source_layout":"single editable TeX file",
+            "report_sha256":sha(report),"generated_sections":[],"preserved_template_files":["report.tex"],
+            "bibliography":bibliography_evidence,
             "editorial_responses":{"load_capacitance":"Explicit equal 10-fF testbench loads; not a required value or a universal convention.",
-              "finger_count":"Explained in source comments; multiplier and finger count are distinct.",
+              "finger_count":"Earlier explanatory comments were removed by the user and remain removed.",
               "removed":"Duplicated connection tables, repeated metric prose, operator provenance, and display-origin terminology.",
+              "source_structure":"One editable report.tex; one prose sentence per line.",
+              "placement":"Topology and tables use H placement; grouped plots occupy full-width H figures after all narrative.",
+              "switch_width":"Channel width of each LO-driven MOSFET, including the passive mixer.",
+              "schematic_navigation":"Linked figure and page references explicitly point to later testbench drawings.",
+              "landscape_schematics":"Active and passive testbenches follow the uninterrupted discussion on dedicated landscape pages, before the grouped plot gallery.",
+              "references":"Complete Razavi book credit is an opening footnote; the user-deleted refs.bib is not recreated or referenced.",
+              "plot_grouping":"Transient/spectrum and linearity use 2x2 panels; compression and noise use active/passive pairs.",
+              "source_reference":"Physical source voltage and series resistance, actual RF/IF amplitudes and source-to-IF gain are given. Software fields are source comments only.",
+              "conversion_loss":"Physical IF load power and a short passive power-loss calculation are given numerically.",
+              "noise_wording":"Noise folding and SSB/DSB are described physically. Analysis settings remain only in comments.",
               "excluded_sections":["abstract","introduction","conclusion"]}}
     (output/"build_manifest.json").write_text(json.dumps(record,indent=2)+"\n")
-    print("Editable IEEE conference source prepared: "+str(output/"main.tex"))
+    print("Editable IEEE conference source prepared: "+str(report))
     print("No PDF compiled, simulator launched, or external upload performed.")
-    return output/"main.tex"
+    return report
 
 
 if __name__=="__main__":
